@@ -1,0 +1,33 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Test and tooling output
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Frontend (when added)
+node_modules/
+.next/
+out/
+
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
