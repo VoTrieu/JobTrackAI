@@ -1,4 +1,6 @@
 fastapi
+httpx2
+email-validator
 uvicorn[standard]
 sqlmodel
 alembic
