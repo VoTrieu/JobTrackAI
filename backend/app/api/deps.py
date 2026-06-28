@@ -8,6 +8,7 @@ from sqlmodel import Session
 from app.core.config import get_settings
 from app.db.session import get_session
 from app.models.user import User
+from app.repositories.job_application import JobApplicationRepository
 
 # Declares the "Bearer" auth scheme. FastAPI uses it to pull the token out of
 # the `Authorization: Bearer <token>` header (and to render the auth box in docs).
@@ -52,3 +53,8 @@ def get_current_user(
         raise credentials_exception
 
     return user
+
+def get_application_repository(
+    session: Session = Depends(get_session),
+) -> JobApplicationRepository:
+    return JobApplicationRepository(session)
