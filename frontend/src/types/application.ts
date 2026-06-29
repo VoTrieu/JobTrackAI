@@ -24,18 +24,22 @@ export interface JobApplicationPage {
   size: number;
 }
 
+export type ApplicationSortField =
+  | "created_at"
+  | "applied_at"
+  | "deadline"
+  | "company"
+  | "job_title"
+  | "salary_min"
+  | "salary_max";
+
+export type SortOrder = "asc" | "desc";
+
 export interface ListApplicationsParams {
   search?: string;
   status?: ApplicationStatus;
-  sort_by?:
-    | "created_at"
-    | "applied_at"
-    | "deadline"
-    | "company"
-    | "job_title"
-    | "salary_min"
-    | "salary_max";
-  order?: "asc" | "desc";
+  sort_by?: ApplicationSortField;
+  order?: SortOrder;
   page?: number;
   size?: number;
 }
