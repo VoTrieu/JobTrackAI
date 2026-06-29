@@ -1,3 +1,10 @@
+import type {
+  JobApplicationPage,
+  ListApplicationsParams,
+  Token,
+  User,
+} from "@/types";
+
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL!;
 
 const TOKEN_KEY = "jobtrackai_token";
@@ -63,17 +70,6 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   return (await res.json()) as T;
 }
 
-// ---- types mirroring your backend schemas ----
-export interface User {
-  id: string;
-  email: string;
-  created_at: string;
-}
-
-export interface Token {
-  access_token: string;
-  token_type: string;
-}
 
 // ---- auth endpoints ----
 export function login(email: string, password: string): Promise<Token> {
@@ -86,4 +82,21 @@ export function register(email: string, password: string): Promise<User> {
 
 export function getMe(): Promise<User> {
   return request<User>("/auth/me", { auth: true });
+}
+
+// ---- job application endpoints ----
+export function listApplications(
+  params: ListApplicationsParams = {},
+): Promise<JobApplicationPage> {
+  const qs = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== "") {
+      qs.set(key, String(value));
+    }
+  }
+  const query = qs.toString();
+  return request<JobApplicationPage>(
+    `/applications${query ? `?${query}` : ""}`,
+    { auth: true },
+  );
 }
