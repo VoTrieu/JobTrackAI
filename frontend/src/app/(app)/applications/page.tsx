@@ -1,60 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { AppTopbar } from "@/components/app/app-topbar";
 import { StatusBadge } from "@/components/applications/status-badge";
 import { Button } from "@/components/ui/button";
-import { ApiError, listApplications } from "@/lib/api";
+import { listApplications } from "@/lib/api";
 import { formatDate, formatSalaryRange } from "@/lib/format";
-import type { JobApplication } from "@/types";
 
 const PAGE_SIZE = 10;
 
 export default function ApplicationsPage() {
-  const [items, setItems] = useState<JobApplication[]>([]);
-  const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  // Track the page the current state belongs to.
-  const [loadedPage, setLoadedPage] = useState(page);
+  const { data, isPending, isError, error, isPlaceholderData } = useQuery({
+    queryKey: ["applications", { page, size: PAGE_SIZE }],
+    queryFn: () => listApplications({ page, size: PAGE_SIZE }),
+    placeholderData: keepPreviousData,
+  });
 
-  // When the page changes, reset to a loading state DURING RENDER (not in the
-  // effect). React applies this before paint, so there's no cascading render.
-  if (page !== loadedPage) {
-    setLoadedPage(page);
-    setLoading(true);
-    setError(null);
-  }
-
-  useEffect(() => {
-    let active = true;
-
-    listApplications({ page, size: PAGE_SIZE })
-      .then(({ items, total }) => {
-        if (!active) return;
-        setItems(items);
-        setTotal(total);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setError(
-          err instanceof ApiError
-            ? err.message
-            : "Failed to load applications.",
-        );
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [page]);
-
+  const items = data?.items ?? [];
+  const total = data?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
@@ -74,7 +41,7 @@ export default function ApplicationsPage() {
               </tr>
             </thead>
             <tbody>
-              {loading ? (
+              {isPending ? (
                 <tr>
                   <td
                     colSpan={5}
@@ -83,13 +50,13 @@ export default function ApplicationsPage() {
                     Loading…
                   </td>
                 </tr>
-              ) : error ? (
+              ) : isError ? (
                 <tr>
                   <td
                     colSpan={5}
                     className="px-4 py-10 text-center text-destructive"
                   >
-                    {error}
+                    {error.message}
                   </td>
                 </tr>
               ) : items.length === 0 ? (
@@ -131,7 +98,7 @@ export default function ApplicationsPage() {
             <Button
               variant="outline"
               size="sm"
-              disabled={page <= 1 || loading}
+              disabled={page <= 1}
               onClick={() => setPage((p) => p - 1)}
             >
               Previous
@@ -142,7 +109,7 @@ export default function ApplicationsPage() {
             <Button
               variant="outline"
               size="sm"
-              disabled={page >= totalPages || loading}
+              disabled={isPlaceholderData || page >= totalPages}
               onClick={() => setPage((p) => p + 1)}
             >
               Next
