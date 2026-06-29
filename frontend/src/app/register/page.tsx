@@ -71,7 +71,7 @@ export default function RegisterPage() {
       const token = await login(values.email, values.password);
       setToken(token.access_token);
 
-      router.push("/");
+      router.push("/applications");
     } catch (err) {
       if (err instanceof ApiError) {
         setServerError(
