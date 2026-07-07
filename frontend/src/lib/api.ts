@@ -1,5 +1,7 @@
 import type {
+  JobApplication,
   JobApplicationPage,
+  JobApplicationCreate,
   ListApplicationsParams,
   Token,
   User,
@@ -36,7 +38,10 @@ type RequestOptions = Omit<RequestInit, "body"> & {
   auth?: boolean; // attach the Bearer token?
 };
 
-async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+async function request<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
   const { body, auth = false, headers, ...rest } = options;
 
   const finalHeaders: Record<string, string> = {
@@ -70,14 +75,19 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
   return (await res.json()) as T;
 }
 
-
 // ---- auth endpoints ----
 export function login(email: string, password: string): Promise<Token> {
-  return request<Token>("/auth/login", { method: "POST", body: { email, password } });
+  return request<Token>("/auth/login", {
+    method: "POST",
+    body: { email, password },
+  });
 }
 
 export function register(email: string, password: string): Promise<User> {
-  return request<User>("/auth/register", { method: "POST", body: { email, password } });
+  return request<User>("/auth/register", {
+    method: "POST",
+    body: { email, password },
+  });
 }
 
 export function getMe(): Promise<User> {
@@ -99,4 +109,14 @@ export function listApplications(
     `/applications${query ? `?${query}` : ""}`,
     { auth: true },
   );
+}
+
+export function createApplication(
+  payload: JobApplicationCreate,
+): Promise<JobApplication> {
+  return request<JobApplication>("/applications", {
+    method: "POST",
+    body: payload,
+    auth: true,
+  });
 }

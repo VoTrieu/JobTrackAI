@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
-import { ArrowDown, ArrowUp, ArrowUpDown, Search } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Plus, Search } from "lucide-react";
 
 import { AppTopbar } from "@/components/app/app-topbar";
 import { StatusBadge } from "@/components/applications/status-badge";
@@ -89,7 +90,14 @@ export default function ApplicationsPage() {
               className="pl-9"
             />
           </div>
-          <StatusFilter value={status} onChange={handleStatusChange} />
+          <div className="flex items-center gap-3">
+            <StatusFilter value={status} onChange={handleStatusChange} />
+            <Button asChild>
+              <Link href="/applications/new">
+                <Plus className="h-4 w-4" /> New application
+              </Link>
+            </Button>
+          </div>
         </div>
 
         {/* Table */}
@@ -97,18 +105,44 @@ export default function ApplicationsPage() {
           <table className="w-full text-sm">
             <thead className="border-b bg-muted/50 text-left text-muted-foreground">
               <tr>
-                <SortableHeader label="Company" field="company" sortBy={sortBy} order={order} onSort={handleSort} />
-                <SortableHeader label="Role" field="job_title" sortBy={sortBy} order={order} onSort={handleSort} />
+                <SortableHeader
+                  label="Company"
+                  field="company"
+                  sortBy={sortBy}
+                  order={order}
+                  onSort={handleSort}
+                />
+                <SortableHeader
+                  label="Role"
+                  field="job_title"
+                  sortBy={sortBy}
+                  order={order}
+                  onSort={handleSort}
+                />
                 <th className="px-4 py-3 font-medium">Status</th>
-                <SortableHeader label="Salary" field="salary_min" sortBy={sortBy} order={order} onSort={handleSort} />
-                <SortableHeader label="Applied" field="applied_at" sortBy={sortBy} order={order} onSort={handleSort} />
+                <SortableHeader
+                  label="Salary"
+                  field="salary_min"
+                  sortBy={sortBy}
+                  order={order}
+                  onSort={handleSort}
+                />
+                <SortableHeader
+                  label="Applied"
+                  field="applied_at"
+                  sortBy={sortBy}
+                  order={order}
+                  onSort={handleSort}
+                />
               </tr>
             </thead>
             <tbody>
               {isPending ? (
                 <StateRow>Loading…</StateRow>
               ) : isError ? (
-                <StateRow className="text-destructive">{error.message}</StateRow>
+                <StateRow className="text-destructive">
+                  {error.message}
+                </StateRow>
               ) : items.length === 0 ? (
                 <StateRow>
                   {hasFilters
@@ -117,7 +151,10 @@ export default function ApplicationsPage() {
                 </StateRow>
               ) : (
                 items.map((app) => (
-                  <tr key={app.id} className="border-b last:border-0 hover:bg-muted/40">
+                  <tr
+                    key={app.id}
+                    className="border-b last:border-0 hover:bg-muted/40"
+                  >
                     <td className="px-4 py-3 font-medium">{app.company}</td>
                     <td className="px-4 py-3">{app.job_title}</td>
                     <td className="px-4 py-3">
@@ -140,10 +177,17 @@ export default function ApplicationsPage() {
         <div className="flex items-center justify-between text-sm text-muted-foreground">
           <span>{total} total</span>
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => p - 1)}
+            >
               Previous
             </Button>
-            <span>Page {page} of {totalPages}</span>
+            <span>
+              Page {page} of {totalPages}
+            </span>
             <Button
               variant="outline"
               size="sm"
@@ -206,7 +250,10 @@ function StateRow({
 }) {
   return (
     <tr>
-      <td colSpan={5} className={`px-4 py-10 text-center text-muted-foreground ${className ?? ""}`}>
+      <td
+        colSpan={5}
+        className={`px-4 py-10 text-center text-muted-foreground ${className ?? ""}`}
+      >
         {children}
       </td>
     </tr>

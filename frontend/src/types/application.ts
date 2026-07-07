@@ -43,3 +43,16 @@ export interface ListApplicationsParams {
   page?: number;
   size?: number;
 }
+
+export interface JobApplicationCreate {
+  company: string;
+  job_title: string;
+  location?: string;
+  salary_min?: number;
+  salary_max?: number;
+  status: ApplicationStatus;
+  deadline?: string;     // date -> "YYYY-MM-DD"
+  job_link?: string;
+  notes?: string;
+  applied_at?: string;   // date, default to today if not provided
+}
