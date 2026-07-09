@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 
 import { AppTopbar } from "@/components/app/app-topbar";
@@ -30,6 +29,7 @@ import {
 } from "@/components/ui/select";
 import { ApiError, createApplication } from "@/lib/api";
 import type { ApplicationStatus, JobApplicationCreate } from "@/types";
+import { useCreateApplication } from "@/queries/applications";
 
 const STATUS_OPTIONS: { value: ApplicationStatus; label: string }[] = [
   { value: "applied", label: "Applied" },
@@ -87,8 +87,8 @@ function toPayload(v: CreateFormValues): JobApplicationCreate {
 
 export default function NewApplicationPage() {
   const router = useRouter();
-  const queryClient = useQueryClient();
   const [serverError, setServerError] = useState<string | null>(null);
+  const mutation = useCreateApplication();
 
   const form = useForm<CreateFormValues>({
     resolver: zodResolver(createSchema),
@@ -106,23 +106,17 @@ export default function NewApplicationPage() {
     },
   });
 
-  const mutation = useMutation({
-    mutationFn: createApplication,
-    onSuccess: () => {
-      // Tell TanStack the list is stale → it refetches with fresh data.
-      queryClient.invalidateQueries({ queryKey: ["applications"] });
-      router.push("/applications");
-    },
-    onError: (err) => {
-      setServerError(
-        err instanceof ApiError ? err.message : "Failed to create application.",
-      );
-    },
-  });
-
   function onSubmit(values: CreateFormValues) {
     setServerError(null);
-    mutation.mutate(toPayload(values));
+    mutation.mutate(toPayload(values), {
+      onSuccess: () => router.push("/applications"),
+      onError: (err) =>
+        setServerError(
+          err instanceof ApiError
+            ? err.message
+            : "Failed to create application.",
+        ),
+    });
   }
 
   return (
@@ -192,7 +186,12 @@ export default function NewApplicationPage() {
                   <FormItem>
                     <FormLabel>Salary min</FormLabel>
                     <FormControl>
-                      <Input type="number" min={0} placeholder="80000" {...field} />
+                      <Input
+                        type="number"
+                        min={0}
+                        placeholder="80000"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -205,7 +204,12 @@ export default function NewApplicationPage() {
                   <FormItem>
                     <FormLabel>Salary max</FormLabel>
                     <FormControl>
-                      <Input type="number" min={0} placeholder="120000" {...field} />
+                      <Input
+                        type="number"
+                        min={0}
+                        placeholder="120000"
+                        {...field}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -288,7 +292,11 @@ export default function NewApplicationPage() {
                 <FormItem>
                   <FormLabel>Notes</FormLabel>
                   <FormControl>
-                    <Textarea rows={4} placeholder="Anything worth remembering…" {...field} />
+                    <Textarea
+                      rows={4}
+                      placeholder="Anything worth remembering…"
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

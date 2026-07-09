@@ -3,21 +3,16 @@
 import { AppTopbar } from "@/components/app/app-topbar";
 import { StatusBadge } from "@/components/applications/status-badge";
 import { Button } from "@/components/ui/button";
-import { ApiError, getApplication } from "@/lib/api";
+import { ApiError } from "@/lib/api";
 import { formatDate, formatSalaryRange } from "@/lib/format";
-import { useQuery } from "@tanstack/react-query";
+import { useApplicationQuery } from "@/queries/applications";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 
 export default function ApplicationDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { data, isPending, isError, error } = useQuery({
-    queryKey: ["application", id],
-    queryFn: () => getApplication(id),
-    retry: (count, err) =>
-      !(err instanceof ApiError && err.status === 404) && count < 1,
-  });
+  const { data, isPending, isError, error } = useApplicationQuery(id);
 
   const notFound = isError && error instanceof ApiError && error.status === 404;
 

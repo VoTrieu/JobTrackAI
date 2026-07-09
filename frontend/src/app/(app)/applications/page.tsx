@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { ArrowDown, ArrowUp, ArrowUpDown, Plus, Search } from "lucide-react";
 
 import { AppTopbar } from "@/components/app/app-topbar";
@@ -13,11 +12,11 @@ import {
 } from "@/components/applications/status-filter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { listApplications } from "@/lib/api";
 import { formatDate, formatSalaryRange } from "@/lib/format";
 import { useDebounce } from "@/lib/use-debounce";
 import type { ApplicationSortField, SortOrder } from "@/types";
 import { useRouter } from "next/navigation";
+import { useApplicationsQuery } from "@/queries/applications";
 
 const PAGE_SIZE = 10;
 
@@ -31,21 +30,14 @@ export default function ApplicationsPage() {
 
   const debouncedSearch = useDebounce(search, 350);
 
-  const { data, isPending, isError, error, isPlaceholderData } = useQuery({
-    queryKey: [
-      "applications",
-      { search: debouncedSearch, status, sortBy, order, page, size: PAGE_SIZE },
-    ],
-    queryFn: () =>
-      listApplications({
-        search: debouncedSearch || undefined,
-        status: status === "all" ? undefined : status,
-        sort_by: sortBy,
-        order,
-        page,
-        size: PAGE_SIZE,
-      }),
-    placeholderData: keepPreviousData,
+const { data, isPending, isError, error, isPlaceholderData } =
+  useApplicationsQuery({
+    search: debouncedSearch || undefined,
+    status: status === "all" ? undefined : status,
+    sort_by: sortBy,
+    order,
+    page,
+    size: PAGE_SIZE,
   });
 
   const items = data?.items ?? [];
