@@ -17,6 +17,7 @@ import { listApplications } from "@/lib/api";
 import { formatDate, formatSalaryRange } from "@/lib/format";
 import { useDebounce } from "@/lib/use-debounce";
 import type { ApplicationSortField, SortOrder } from "@/types";
+import { useRouter } from "next/navigation";
 
 const PAGE_SIZE = 10;
 
@@ -26,6 +27,7 @@ export default function ApplicationsPage() {
   const [sortBy, setSortBy] = useState<ApplicationSortField>("created_at");
   const [order, setOrder] = useState<SortOrder>("desc");
   const [page, setPage] = useState(1);
+  const router = useRouter();
 
   const debouncedSearch = useDebounce(search, 350);
 
@@ -153,6 +155,7 @@ export default function ApplicationsPage() {
                 items.map((app) => (
                   <tr
                     key={app.id}
+                    onClick={() => router.push(`/applications/${app.id}`)}
                     className="border-b last:border-0 hover:bg-muted/40"
                   >
                     <td className="px-4 py-3 font-medium">{app.company}</td>

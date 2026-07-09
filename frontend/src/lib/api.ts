@@ -111,6 +111,10 @@ export function listApplications(
   );
 }
 
+export function getApplication(id: string): Promise<JobApplication> {
+  return request<JobApplication>(`/applications/${id}`, { auth: true });
+}
+
 export function createApplication(
   payload: JobApplicationCreate,
 ): Promise<JobApplication> {
