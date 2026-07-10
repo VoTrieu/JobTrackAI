@@ -11,6 +11,7 @@ from app.schemas.job_application import (
     JobApplicationCreate,
     JobApplicationPage,
     JobApplicationRead,
+    JobApplicationUpdate,
     SortOrder,
 )
 
@@ -67,3 +68,56 @@ def get_application(
             detail="Job Application not found.",
         )
     return application
+
+
+@router.patch("/{application_id}", response_model=JobApplicationRead)
+def update_application(
+    application_id: UUID,
+    payload: JobApplicationUpdate,
+    current_user: User = Depends(get_current_user),
+    repository: JobApplicationRepository = Depends(get_application_repository),
+) -> JobApplicationRead:
+    application = repository.get(user_id=current_user.id, application_id=application_id)
+
+    if application is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Job Application not found.",
+        )
+
+    fields_set = payload.model_fields_set
+    effective_min = (
+        payload.salary_min if "salary_min" in fields_set else application.salary_min
+    )
+    effective_max = (
+        payload.salary_max if "salary_max" in fields_set else application.salary_max
+    )
+
+    if (
+        effective_min is not None
+        and effective_max is not None
+        and effective_min > effective_max
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Salary min cannot be greater than salary max.",
+        )
+
+    return repository.update(application=application, data=payload)
+
+
+@router.delete("/{application_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_application(
+    application_id: UUID,
+    current_user: User = Depends(get_current_user),
+    repository: JobApplicationRepository = Depends(get_application_repository),
+) -> None:
+    application = repository.get(user_id=current_user.id, application_id=application_id)
+
+    if application is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Job Application not found.",
+        )
+
+    repository.delete(application=application)
