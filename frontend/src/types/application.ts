@@ -56,3 +56,16 @@ export interface JobApplicationCreate {
   notes?: string;
   applied_at?: string;   // date, default to today if not provided
 }
+
+export interface JobApplicationUpdate {
+  company?: string;
+  job_title?: string;
+  location?: string | null;
+  salary_min?: number | null;
+  salary_max?: number | null;
+  status?: ApplicationStatus;
+  deadline?: string | null;
+  job_link?: string | null;
+  notes?: string | null;
+  applied_at?: string;
+}

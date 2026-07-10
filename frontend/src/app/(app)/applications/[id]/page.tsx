@@ -5,14 +5,32 @@ import { StatusBadge } from "@/components/applications/status-badge";
 import { Button } from "@/components/ui/button";
 import { ApiError } from "@/lib/api";
 import { formatDate, formatSalaryRange } from "@/lib/format";
-import { useApplicationQuery } from "@/queries/applications";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useRouter } from "next/navigation";
+import { Pencil, Trash2 } from "lucide-react";
+import {
+  useApplicationQuery,
+  useDeleteApplication,
+} from "@/queries/applications";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export default function ApplicationDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { data, isPending, isError, error } = useApplicationQuery(id);
+  const router = useRouter();
+  const del = useDeleteApplication();
 
   const notFound = isError && error instanceof ApiError && error.status === 404;
 
@@ -43,7 +61,50 @@ export default function ApplicationDetailPage() {
                 <h2 className="text-xl font-semibold">{data.job_title}</h2>
                 <p className="text-muted-foreground">{data.company}</p>
               </div>
-              <StatusBadge status={data.status} />
+
+              <div className="flex items-center gap-2">
+                <StatusBadge status={data.status} />
+                <Button variant="outline" size="sm" asChild className="gap-1.5">
+                  <Link href={`/applications/${id}/edit`}>
+                    <Pencil className="h-3.5 w-3.5" /> Edit
+                  </Link>
+                </Button>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="gap-1.5 text-destructive"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Delete
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>
+                        Delete this application?
+                      </AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This permanently removes {data.company} —{" "}
+                        {data.job_title}. This can’t be undone.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        disabled={del.isPending}
+                        onClick={() =>
+                          del.mutate(id, {
+                            onSuccess: () => router.push("/applications"),
+                          })
+                        }
+                      >
+                        {del.isPending ? "Deleting…" : "Delete"}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
             </div>
 
             {/* Fields */}

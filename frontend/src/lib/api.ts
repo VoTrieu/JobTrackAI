@@ -5,6 +5,7 @@ import type {
   ListApplicationsParams,
   Token,
   User,
+  JobApplicationUpdate,
 } from "@/types";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL!;
@@ -123,4 +124,19 @@ export function createApplication(
     body: payload,
     auth: true,
   });
+}
+
+export function updateApplication(
+  id: string,
+  payload: JobApplicationUpdate,
+): Promise<JobApplication> {
+  return request<JobApplication>(`/applications/${id}`, {
+    method: "PATCH",
+    body: payload,
+    auth: true,
+  });
+}
+
+export function deleteApplication(id: string): Promise<void> {
+  return request<void>(`/applications/${id}`, { method: "DELETE", auth: true });
 }
